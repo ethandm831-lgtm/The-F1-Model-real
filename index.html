@@ -188,7 +188,7 @@ function home(){
   const last=S.races[NR-1];
   const tower=[...REG].sort((a,b)=>(+b.season?.[4]||0)-(+a.season?.[4]||0)).slice(0,12);
   const leaders=CATS.filter(c=>c[0]!=='wet').map(([k,n])=>{const t=[...REG].filter(b=>b.sc.season[k][NR-1]!=null).sort((a,b)=>b.sc.season[k][NR-1]-a.sc.season[k][NR-1]).slice(0,3);return `<div class="lead"><div class="k">${n}</div>${t.map(b=>`<div class="w"><a href="#${slug(b.name)}">${esc(b.name)}</a>${G(b.sc.season[k][NR-1])}</div>`).join('')}</div>`}).join('');
-  app.innerHTML=`<div class="hero"><div><h1>F1 drivers, rated on skill.</h1>
+  app.innerHTML=`<div class="hero"><div><h1>F1 drivers rated on skill</h1>
   <p class="sub">The car taken out. Updated after every race.</p>${search()}
   <p class="sub" style="font-size:14px">Latest race: <a href="#round-${NR}"><b>${esc(last.name)}</b></a> · ${esc(fmtDate(last.date))}</p></div>
   <div class="tower"><div class="hd"><span>2026 season score</span><a href="#season" style="font-size:13px;color:var(--mute)">Full table</a></div>
