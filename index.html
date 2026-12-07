@@ -27,6 +27,12 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums}
 .disp,h1,h2,.logo span,.tower .hd,.big b,.tw .pos,.lead .k{font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-stretch:125%;font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gw{all:unset;cursor:pointer;display:inline-block;border-radius:2px}.gw:focus-visible{outline:2px solid var(--red);outline-offset:2px}.gw .g{box-shadow:0 2px 0 var(--red)}
+.tapnote span{font-size:12.5px;color:var(--mute)}
+#why{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#0b0b0b;border-top:3px solid var(--red);padding:16px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));transform:translateY(105%);transition:transform .2s ease;box-shadow:0 -12px 40px rgba(0,0,0,.6)}
+#why.on{transform:none}#why .in{max-width:640px;margin:0 auto;display:flex;gap:14px;align-items:flex-start}
+#why h4{margin:0 0 6px;font-family:'Archivo',sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;font-size:15px;letter-spacing:.02em}
+#why p{margin:0;font-size:15px;line-height:1.5;color:#ddd}#why .x{all:unset;cursor:pointer;margin-left:auto;font-size:22px;line-height:1;color:#aaa;padding:2px 6px}
 </style>
 </head>
 <body>
@@ -154,6 +160,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const gc=v=>v==null?'gna':v>=90?'g90':v>=80?'g80':v>=70?'g70':v>=60?'g60':'g50';
 const G=v=>`<span class="g ${gc(v)}">${v==null?'–':v}</span>`;
+const W=(e,k,label)=>e&&e.why&&e.why[k]?`<button class="gw" data-t="${esc(label)}" data-w="${esc(e.why[k])}" aria-label="Why: ${esc(label)}">${G(e[k])}</button>`:G(e&&e[k]);
 const barc=v=>v>=90?'#f90100':v>=80?'#ffffff':v>=70?'#a8a8a8':'#4a4a4a';
 const app=document.getElementById('app');
 const TT='https://www.tiktok.com/@thef1model',IG='https://www.instagram.com/thef1model/';
@@ -232,11 +239,11 @@ function drawDriver(sc){
       return `<div class="cat${k===dCat?' on':''}" data-k="${k}" title="${esc(desc)}"><span>${n}</span><div class="tr">${v!=null?`<span style="width:${(v-50)/49*100}%;background:${barc(v)}"></span>`:''}</div><b>${v??'–'}</b><span class="dl ${d>0?'up':d<0?'dn':'eq'}">${d==null?'':d>0?'▲'+d:d<0?'▼'+(-d):'='}</span></div>`}).join('');
     document.querySelectorAll('#cats .cat').forEach(c=>c.onclick=()=>{dCat=c.dataset.k;upd()});
     const notes=S.notes.filter(n=>n.round===r&&n.name===sc.name);
-    document.getElementById('wk').innerHTML=e?`<h2>${esc(race.name)} weekend</h2><div class="panel"><div class="note"><span>Started <b>${e.grid==30?'pit lane':e.grid??'–'}</b>, finished <b>${e.fin?'P'+e.fin:esc(e.ret||'DNF')}</b>${e.pts?' · '+e.pts+' pts':''}</span></div><div class="note" style="flex-wrap:wrap;gap:8px">${CATS.filter(c=>c[0]!=='awareness').map(([k,n])=>`<span>${n} ${G(e[k])}</span>`).join('')}<span>Weekend ${G(e.weekend)}</span></div>${e.incident?`<div class="note"><span class="chip red">Incident</span><span>Incident he caused</span></div>`:''}${notes.map(n=>`<div class="note"><span class="chip ${n.fault==='his fault'?'red':'yel'}">${esc(n.kind)}${n.fault?' · '+esc(n.fault):''}</span><span>${esc(n.session==='Q'?'Quali: ':'')}${esc(n.note)}</span></div>`).join('')}</div>`:`<p class="sub">Didn't race in ${esc(race.name)}.</p>`;
+    document.getElementById('wk').innerHTML=e?`<h2>${esc(race.name)} weekend</h2><div class="panel"><div class="note"><span>Started <b>${e.grid==30?'pit lane':e.grid??'–'}</b>, finished <b>${e.fin?'P'+e.fin:esc(e.ret||'DNF')}</b>${e.pts?' · '+e.pts+' pts':''}</span></div><div class="note" style="flex-wrap:wrap;gap:8px">${CATS.filter(c=>c[0]!=='awareness').map(([k,n])=>`<span>${n} ${W(e,k,n+' · '+race.name)}</span>`).join('')}<span>Weekend ${W(e,'weekend','Weekend · '+race.name)}</span></div><div class="note tapnote"><span>Tap any score to see why.</span></div>${e.incident?`<div class="note"><span class="chip red">Incident</span><span>Incident he caused</span></div>`:''}${notes.map(n=>`<div class="note"><span class="chip ${n.fault==='his fault'?'red':'yel'}">${esc(n.kind)}${n.fault?' · '+esc(n.fault):''}</span><span>${esc(n.session==='Q'?'Quali: ':'')}${esc(n.note)}</span></div>`).join('')}</div>`:`<p class="sub">Didn't race in ${esc(race.name)}.</p>`;
     chart(sc);
     document.querySelectorAll('#rt tr[data-r]').forEach(t=>t.classList.toggle('sel',+t.dataset.r===r));
   };
-  document.getElementById('rt').innerHTML=`<table><thead><tr><th>Rd</th><th class="l">Race</th><th class="cc">Grid</th><th>Fin</th><th>Weekend</th>${CATS.filter(c=>c[0]!=='awareness').map(c=>`<th class="cc">${c[1].slice(0,5)}</th>`).join('')}<th class="l cc">Notes</th></tr></thead><tbody>${sc.races.map((e,i)=>e?`<tr data-r="${i+1}" style="cursor:pointer"><td class="num">${i+1}</td><td class="l"><a href="#round-${i+1}">${esc(S.races[i].name)}</a></td><td class="num cc">${e.grid==30?'PL':e.grid??'–'}</td><td class="num">${e.fin?'P'+e.fin:'DNF'}</td><td>${G(e.weekend)}</td>${CATS.filter(c=>c[0]!=='awareness').map(c=>`<td class="cc">${G(e[c[0]])}</td>`).join('')}<td class="l cc">${e.incident?'<span class="chip red">Incident</span> ':''}${(e.excluded||[]).map(x=>`<span class="chip yel">${esc(x)}</span>`).join(' ')}</td></tr>`:'').join('')}</tbody></table>`;
+  document.getElementById('rt').innerHTML=`<table><thead><tr><th>Rd</th><th class="l">Race</th><th class="cc">Grid</th><th>Fin</th><th>Weekend</th>${CATS.filter(c=>c[0]!=='awareness').map(c=>`<th class="cc">${c[1].slice(0,5)}</th>`).join('')}<th class="l cc">Notes</th></tr></thead><tbody>${sc.races.map((e,i)=>e?`<tr data-r="${i+1}" style="cursor:pointer"><td class="num">${i+1}</td><td class="l"><a href="#round-${i+1}">${esc(S.races[i].name)}</a></td><td class="num cc">${e.grid==30?'PL':e.grid??'–'}</td><td class="num">${e.fin?'P'+e.fin:'DNF'}</td><td>${W(e,'weekend','Weekend · '+S.races[i].name)}</td>${CATS.filter(c=>c[0]!=='awareness').map(c=>`<td class="cc">${W(e,c[0],c[1]+' · '+S.races[i].name)}</td>`).join('')}<td class="l cc">${e.incident?'<span class="chip red">Incident</span> ':''}${(e.excluded||[]).map(x=>`<span class="chip yel">${esc(x)}</span>`).join(' ')}</td></tr>`:'').join('')}</tbody></table>`;
   document.querySelectorAll('#rt tr[data-r]').forEach(t=>t.onclick=e=>{if(e.target.closest('a'))return;dRound=+t.dataset.r;rs.value=dRound;upd()});
   rs.oninput=()=>{dRound=+rs.value;upd()};
   document.getElementById('rp').onclick=()=>{if(dRound>1){dRound--;rs.value=dRound;upd()}};
@@ -293,7 +300,7 @@ function race(n){
   <h2>Notes</h2><div class="panel">${notes.length?notes.map(x=>`<div class="note"><span class="chip yel">${esc(x.kind)}</span><span><a href="#${slug(x.name)}"><b>${esc(x.name)}</b></a>: ${esc(x.note)}${x.kind!=='Penalty'||x.fault==='No'?' <span style="color:var(--mute)">(left out of the scores it affected)</span>':''}</span></div>`).join(''):'<div class="msg">Nothing unusual flagged: no team orders, damage, failures or penalties that changed the scoring.</div>'}</div>
   <h2>Best of the weekend</h2><div class="cards">${best}</div>
   ${isLast?predBlock():''}
-  <h2>Every driver</h2><div class="panel scroll"><table><thead><tr><th>Fin</th><th class="l">Driver</th><th class="cc">Grid</th><th>Weekend</th>${CATS.filter(c=>c[0]!=='awareness').map(c=>`<th class="cc">${c[1].slice(0,5)}</th>`).join('')}<th class="cc">Pace season</th></tr></thead><tbody>${rows.map(o=>{const s=o.v.season.pace[i],p=i>0?o.v.season.pace[i-1]:null,d=s!=null&&p!=null?s-p:0;return `<tr><td class="num">${o.e.fin?'P'+o.e.fin:'DNF'}</td><td class="l"><a href="#${slug(o.v.name)}">${esc(o.v.name)}</a>${o.e.incident?' <span class="chip red">Incident</span>':''}${(o.e.excluded||[]).map(x=>` <span class="chip yel">${esc(x)}</span>`).join('')}</td><td class="num cc">${o.e.grid==30?'PL':o.e.grid??'–'}</td><td>${G(o.e.weekend)}</td>${CATS.filter(c=>c[0]!=='awareness').map(c=>`<td class="cc">${G(o.e[c[0]])}</td>`).join('')}<td class="num cc">${o.v.starts>=10?(s??'–')+(d?` <span class="dl ${d>0?'up':'dn'}">${d>0?'▲'+d:'▼'+(-d)}</span>`:''):'–'}</td></tr>`}).join('')}</tbody></table></div>
+  <h2>Every driver</h2><div class="panel scroll"><table><thead><tr><th>Fin</th><th class="l">Driver</th><th class="cc">Grid</th><th>Weekend</th>${CATS.filter(c=>c[0]!=='awareness').map(c=>`<th class="cc">${c[1].slice(0,5)}</th>`).join('')}<th class="cc">Pace season</th></tr></thead><tbody>${rows.map(o=>{const s=o.v.season.pace[i],p=i>0?o.v.season.pace[i-1]:null,d=s!=null&&p!=null?s-p:0;return `<tr><td class="num">${o.e.fin?'P'+o.e.fin:'DNF'}</td><td class="l"><a href="#${slug(o.v.name)}">${esc(o.v.name)}</a>${o.e.incident?' <span class="chip red">Incident</span>':''}${(o.e.excluded||[]).map(x=>` <span class="chip yel">${esc(x)}</span>`).join('')}</td><td class="num cc">${o.e.grid==30?'PL':o.e.grid??'–'}</td><td>${W(o.e,'weekend',o.v.name+' · Weekend')}</td>${CATS.filter(c=>c[0]!=='awareness').map(c=>`<td class="cc">${W(o.e,c[0],o.v.name+' · '+c[1])}</td>`).join('')}<td class="num cc">${o.v.starts>=10?(s??'–')+(d?` <span class="dl ${d>0?'up':'dn'}">${d>0?'▲'+d:'▼'+(-d)}</span>`:''):'–'}</td></tr>`}).join('')}</tbody></table></div>
   <p class="sub" style="margin-top:10px;font-size:14px">Weekend grades are against every race of the season: 99 is one of the best single-race showings of the year. One race is a small sample, so the season score only moves part of the way toward it.</p>${foot()}`;
 }
 function predBlock(){const p=D.race;return `<h2>What the model predicted</h2><p class="sub">${esc(p.note)} Result: ${p.result.map(esc).join(', ')}.</p><div class="panel scroll"><table><thead><tr><th class="l">Driver</th><th>Win</th><th>Podium</th><th>Pole</th></tr></thead><tbody>${p.rows.map(r=>`<tr${p.result[0]===r[0]?' class="sel"':''}><td class="l"><a href="#${slug(r[0])}">${esc(r[0])}</a></td><td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td class="num">${esc(r[4])}</td></tr>`).join('')}</tbody></table></div><p class="sub" style="margin-top:10px">${esc(p.scorecard)}</p>`}
@@ -334,6 +341,15 @@ function route(){
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('scores.json').then(r=>r.json())]).then(([a,b])=>{D=a;S=b;idx();addEventListener('hashchange',route);route()})
  .catch(()=>{app.innerHTML='<div class="msg">Couldn\'t load the model\'s data. Refresh to try again.</div>'});
 }
+</script>
+<div id="why" role="dialog" aria-live="polite"><div class="in"><div style="flex:1;min-width:0"><h4 id="whyT"></h4><p id="whyP"></p></div><button class="x" id="whyX" aria-label="Close">×</button></div></div>
+<script>
+(function(){const box=document.getElementById('why');
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.gw');
+ if(b){ev.stopPropagation();ev.preventDefault();document.getElementById('whyT').textContent=b.dataset.t;document.getElementById('whyP').textContent=b.dataset.w;box.classList.add('on');return}
+ if(ev.target.closest&&(ev.target.closest('#whyX')||!ev.target.closest('#why')))box.classList.remove('on')},true);
+window.addEventListener('hashchange',()=>box.classList.remove('on'));
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')box.classList.remove('on')});})();
 </script>
 </body>
 </html>
