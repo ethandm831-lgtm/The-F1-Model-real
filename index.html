@@ -33,6 +33,12 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 #why.on{transform:none}#why .in{max-width:640px;margin:0 auto;display:flex;gap:14px;align-items:flex-start}
 #why h4{margin:0 0 6px;font-family:'Archivo',sans-serif;font-weight:900;font-style:italic;text-transform:uppercase;font-size:15px;letter-spacing:.02em}
 #why p{margin:0;font-size:15px;line-height:1.5;color:#ddd}#why .x{all:unset;cursor:pointer;margin-left:auto;font-size:22px;line-height:1;color:#aaa;padding:2px 6px}
+#why{max-height:78vh;overflow-y:auto}.wsub{margin:14px 0 6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#9b9b9b}
+.wtab{max-height:38vh;overflow:auto;border:1px solid #222}.wtab table{width:100%;font-size:13.5px}.wtab th{position:sticky;top:0;background:#111}
+.wl{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:#ddd}.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wsmall{font-size:13px!important;color:#bbb!important}
+.wmore{margin-top:10px;font-size:13px;color:#777}#why p+p{margin-top:8px}
+.cw{all:unset;cursor:pointer;font-size:12px;font-weight:800;color:#9b9b9b;border:1px solid #444;border-radius:50%;width:18px;height:18px;display:inline-grid;place-items:center;margin-left:6px;flex:none}.cw:hover{color:#fff;border-color:#fff}
+[data-why="card"],[data-why="big"]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -160,7 +166,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const gc=v=>v==null?'gna':v>=90?'g90':v>=80?'g80':v>=70?'g70':v>=60?'g60':'g50';
 const G=v=>`<span class="g ${gc(v)}">${v==null?'–':v}</span>`;
-const W=(e,k,label)=>e&&e.why&&e.why[k]?`<button class="gw" data-t="${esc(label)}" data-w="${esc(e.why[k])}" aria-label="Why: ${esc(label)}">${G(e[k])}</button>`:G(e&&e[k]);
+const W=(e,k,label)=>e&&e.why&&e.why[k]?`<button class="gw" data-t="${esc(label)}" data-w="${esc(e.why[k])}" data-k="${k}" data-r="${e.round}" data-d="${esc(e.d||'')}" aria-label="Why: ${esc(label)}">${G(e[k])}</button>`:G(e&&e[k]);
 const barc=v=>v>=90?'#f90100':v>=80?'#ffffff':v>=70?'#a8a8a8':'#4a4a4a';
 const app=document.getElementById('app');
 const TT='https://www.tiktok.com/@thef1model',IG='https://www.instagram.com/thef1model/';
@@ -214,7 +220,7 @@ function driver(k){
   const dash=b.dash||[],card=b.card||[],sc=b.sc;
   if(!sc){app.innerHTML=`<div class="msg">Driver not found. <a href="#home">Back home</a></div>`;return}
   let h=`<div class="dh"><div><h1>${esc(b.name)}</h1><div class="tm">${esc(sc.team)} · ${sc.starts} starts in 2026</div></div></div>
-  <div class="big"><div><b>${esc(b.season?.[4]||'–')}</b><span>2026 season</span></div><div><b>${esc(dash[3]||'–')}</b><span>Career</span></div><div><b>${esc(b.season?.[3]||'–')}</b><span>Championship</span></div></div>`;
+  <div class="big"><div data-why="big" data-n="2026 season" data-v="${esc(b.season?.[4]||'–')}"><b>${esc(b.season?.[4]||'–')}</b><span>2026 season ⓘ</span></div><div data-why="big" data-n="Career" data-v="${esc(dash[3]||'–')}"><b>${esc(dash[3]||'–')}</b><span>Career ⓘ</span></div><div data-why="big" data-n="Championship" data-v="${esc(b.season?.[3]||'–')}"><b>${esc(b.season?.[3]||'–')}</b><span>Championship ⓘ</span></div></div>`;
   if(sc&&sc.starts>=5){
     if(dRound==null||dRound>NR)dRound=NR;
     h+=`<h2>2026, race by race</h2><div class="slider"><div class="row"><span id="rl"></span><span class="ctl"><button id="rp" aria-label="Previous race">‹</button><button id="rn" aria-label="Next race">›</button></span></div><input type="range" id="rs" min="1" max="${NR}" value="${dRound}" aria-label="After which race"></div>
@@ -223,7 +229,7 @@ function driver(k){
   } else if(sc){h+=`<p class="sub">Only ${sc.starts} start${sc.starts>1?'s':''} in 2026: not enough races for season scores yet.</p>`}
   if(card.length){
     const names=['Experience','Qualifying','Race','Pace','Racecraft','Awareness','Wet','Tyre','Defence','Attack'];
-    h+=`<h2>Career card</h2><p class="sub">His whole career, 50 to 99.</p><div class="panel">${names.map((n,i)=>{const v=parseFloat(card[2+i]);return `<div class="cat" style="cursor:default"><span>${n}</span><div class="tr">${isNaN(v)?'':`<span style="width:${(v-50)/49*100}%;background:${barc(v)}"></span>`}</div><b>${isNaN(v)?'n/a':v}</b><span></span></div>`}).join('')}</div>`;
+    h+=`<h2>Career card</h2><p class="sub">His whole career, 50 to 99. Tap any line for what it means.</p><div class="panel">${names.map((n,i)=>{const v=parseFloat(card[2+i]);return `<div class="cat" data-why="card" data-n="${esc(n)}" data-v="${isNaN(v)?'n/a':v}" data-name="${esc(b.name)}"><span>${n}</span><div class="tr">${isNaN(v)?'':`<span style="width:${(v-50)/49*100}%;background:${barc(v)}"></span>`}</div><b>${isNaN(v)?'n/a':v}</b><span></span></div>`}).join('')}</div>`;
   }
   const vids=D.posts.filter(p=>(p[4]||[]).includes(b.name));
   if(vids.length)h+=`<h2>Videos about him</h2>${feed(vids)}`;
@@ -234,9 +240,9 @@ function drawDriver(sc){
   const rs=document.getElementById('rs');
   const upd=()=>{
     const r=dRound,i=r-1,race=S.races[i],e=sc.races[i];
-    document.getElementById('rl').textContent=`After round ${r}: ${race.name}`;
+    document.getElementById('rl').textContent=`After round ${r}: ${race.name}`;window._CUR={sc,r};
     document.getElementById('cats').innerHTML=CATS.map(([k,n,desc])=>{const v=sc.season[k][i],p=i>0?sc.season[k][i-1]:null;const d=v!=null&&p!=null?v-p:null;
-      return `<div class="cat${k===dCat?' on':''}" data-k="${k}" title="${esc(desc)}"><span>${n}</span><div class="tr">${v!=null?`<span style="width:${(v-50)/49*100}%;background:${barc(v)}"></span>`:''}</div><b>${v??'–'}</b><span class="dl ${d>0?'up':d<0?'dn':'eq'}">${d==null?'':d>0?'▲'+d:d<0?'▼'+(-d):'='}</span></div>`}).join('');
+      return `<div class="cat${k===dCat?' on':''}" data-k="${k}" title="${esc(desc)}"><span style="display:flex;align-items:center">${n}<button class="cw" data-why="season" data-k="${k}" data-n="${esc(n)}" aria-label="Why: ${esc(n)}">?</button></span><div class="tr">${v!=null?`<span style="width:${(v-50)/49*100}%;background:${barc(v)}"></span>`:''}</div><b>${v??'–'}</b><span class="dl ${d>0?'up':d<0?'dn':'eq'}">${d==null?'':d>0?'▲'+d:d<0?'▼'+(-d):'='}</span></div>`}).join('');
     document.querySelectorAll('#cats .cat').forEach(c=>c.onclick=()=>{dCat=c.dataset.k;upd()});
     const notes=S.notes.filter(n=>n.round===r&&n.name===sc.name);
     document.getElementById('wk').innerHTML=e?`<h2>${esc(race.name)} weekend</h2><div class="panel"><div class="note"><span>Started <b>${e.grid==30?'pit lane':e.grid??'–'}</b>, finished <b>${e.fin?'P'+e.fin:esc(e.ret||'DNF')}</b>${e.pts?' · '+e.pts+' pts':''}</span></div><div class="note" style="flex-wrap:wrap;gap:8px">${CATS.filter(c=>c[0]!=='awareness').map(([k,n])=>`<span>${n} ${W(e,k,n+' · '+race.name)}</span>`).join('')}<span>Weekend ${W(e,'weekend','Weekend · '+race.name)}</span></div><div class="note tapnote"><span>Tap any score to see why.</span></div>${e.incident?`<div class="note"><span class="chip red">Incident</span><span>Incident he caused</span></div>`:''}${notes.map(n=>`<div class="note"><span class="chip ${n.fault==='his fault'?'red':'yel'}">${esc(n.kind)}${n.fault?' · '+esc(n.fault):''}</span><span>${esc(n.session==='Q'?'Quali: ':'')}${esc(n.note)}</span></div>`).join('')}</div>`:`<p class="sub">Didn't race in ${esc(race.name)}.</p>`;
@@ -338,18 +344,95 @@ function route(){
   else if(h.startsWith('round-'))race(+h.slice(6));else{dRound=null;driver(h)}
   scrollTo(0,0);
 }
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('scores.json').then(r=>r.json())]).then(([a,b])=>{D=a;S=b;idx();addEventListener('hashchange',route);route()})
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('scores.json').then(r=>r.json())]).then(([a,b])=>{D=a;S=b;window.S_=b;idx();addEventListener('hashchange',route);route()})
  .catch(()=>{app.innerHTML='<div class="msg">Couldn\'t load the model\'s data. Refresh to try again.</div>'});
 }
 </script>
 <div id="why" role="dialog" aria-live="polite"><div class="in"><div style="flex:1;min-width:0"><h4 id="whyT"></h4><p id="whyP"></p></div><button class="x" id="whyX" aria-label="Close">×</button></div></div>
 <script>
-(function(){const box=document.getElementById('why');
-document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.gw');
- if(b){ev.stopPropagation();ev.preventDefault();document.getElementById('whyT').textContent=b.dataset.t;document.getElementById('whyP').textContent=b.dataset.w;box.classList.add('on');return}
- if(ev.target.closest&&(ev.target.closest('#whyX')||!ev.target.closest('#why')))box.classList.remove('on')},true);
+/* ---------- tap to see why: per-race detail + season/career explanations ---------- */
+(function(){
+const box=document.getElementById('why'),T=document.getElementById('whyT'),P=document.getElementById('whyP');
+const DET={};function det(r){return DET[r]||(DET[r]=fetch('details/r'+r+'.json').then(x=>x.ok?x.json():{}).catch(()=>({})))}
+const e_=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(t,html){T.textContent=t;P.innerHTML=html;box.classList.add('on');box.scrollTop=0}
+window.showWhy=show;
+function bars(laps,cut){ // lap-by-lap gap to team-mate, seconds
+  if(!laps||!laps.length)return '';
+  const W=380,H=170,L=38,R=4,Tp=10,B=22,v=laps.map(l=>l[1]),m=Math.max(0.3,...v.map(Math.abs).map(x=>Math.min(x,3)));
+  const minL=Math.min(...laps.map(l=>l[0]),...(cut.length?cut:[Infinity])),maxL=Math.max(...laps.map(l=>l[0]),...(cut.length?cut:[-Infinity]));
+  const x=l=>L+(W-L-R)*(l-minL+.5)/(maxL-minL+1),y=s=>Tp+(H-Tp-B)/2*(1-Math.max(-3,Math.min(3,s))/m),bw=Math.max(2,(W-L-R)/(maxL-minL+1)*.7),y0=y(0);
+  let g=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="#555"/>`;
+  [m,-m].forEach(s=>g+=`<text x="${L-4}" y="${y(s)+4}" fill="#9b9b9b" font-size="11" text-anchor="end">${s>0?'+':''}${s.toFixed(1)}s</text>`);
+  cut.forEach(l=>g+=`<rect x="${x(l)-bw/2}" y="${Tp}" width="${bw}" height="${H-Tp-B}" fill="#f90100" opacity=".15"/>`);
+  laps.forEach(([l,s])=>{const yy=y(s);g+=`<rect x="${x(l)-bw/2}" y="${Math.min(yy,y0)}" width="${bw}" height="${Math.max(1,Math.abs(yy-y0))}" fill="${s<0?'#ffffff':'#f90100'}"/>`});
+  const avg=v.reduce((a,b)=>a+b,0)/v.length;g+=`<line x1="${L}" x2="${W-R}" y1="${y(avg)}" y2="${y(avg)}" stroke="#ffd400" stroke-dasharray="4 3"/>`;
+  for(let l=minL;l<=maxL;l+=Math.ceil((maxL-minL+1)/6))g+=`<text x="${x(l)}" y="${H-6}" fill="#9b9b9b" font-size="11" text-anchor="middle">${l}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:10px">${g}</svg>`;
+}
+function posChart(pos,fin){
+  if(!pos||!pos.length)return '';const W=380,H=170,L=30,R=6,Tp=8,B=22,mx=Math.max(20,...pos.filter(Boolean));
+  const x=i=>L+(W-L-R)*i/Math.max(1,pos.length-1),y=p=>Tp+(H-Tp-B)*(p-1)/(mx-1);let d='',on=false,g='';
+  [1,5,10,15,20].filter(p=>p<=mx).forEach(p=>g+=`<line x1="${L}" x2="${W-R}" y1="${y(p)}" y2="${y(p)}" stroke="#222"/><text x="${L-5}" y="${y(p)+4}" fill="#9b9b9b" font-size="11" text-anchor="end">P${p}</text>`);
+  pos.forEach((p,i)=>{if(!p){on=false;return}d+=(on?'L':'M')+x(i).toFixed(1)+','+y(p).toFixed(1);on=true});
+  g+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+  for(let i=0;i<pos.length;i+=Math.ceil(pos.length/6))g+=`<text x="${x(i)}" y="${H-6}" fill="#9b9b9b" font-size="11" text-anchor="middle">${i+1}</text>`;
+  return `<div class="wsub">Position at the end of every lap</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>`;
+}
+function battles(list,role){
+  if(!list||!list.length)return '';
+  const head=role==='def'?['Lap','Car behind','Chance','Result']:['Lap','Car ahead','Chance','Result'];
+  const rows=list.map(([l,o,p,ps])=>`<tr><td class="num">${l}</td><td class="l">${e_(o)}</td><td class="num">${Math.round(p*100)}%</td><td class="l">${role==='def'?(ps?'<b style="color:#f90100">Lost it</b>':'Held'):(ps?'<b>Got past</b>':'Stayed behind')}</td></tr>`).join('');
+  return `<div class="wsub">Every lap that counted. Chance = how likely ${role==='def'?'he was to lose the place':'he was to get past'} that lap, from both cars' pace.</div><div class="wtab"><table><thead><tr>${head.map((h,i)=>`<th class="${i===1||i===3?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function stintTab(t){
+  if(!t)return '';const row=(who,s)=>s.map(([c,n,b,a,z])=>`<tr><td class="l">${e_(who)}</td><td class="l">${e_(c)}</td><td class="num">${a}–${z}</td><td class="num">${n}</td><td class="num">${b>0?'+':''}${b.toFixed(3)}%</td></tr>`).join('');
+  const body=row('Him',t.me)+row(t.mate,t.him);if(!body)return '';
+  return `<div class="wsub">Long stints (10+ clean laps). Drop-off = how much slower each lap got as the tyre aged; lower is better.</div><div class="wtab"><table><thead><tr><th class="l">Driver</th><th class="l">Tyre</th><th>Laps</th><th>Clean</th><th>Drop-off</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+async function raceWhy(b){
+  const t=b.dataset.t,w=b.dataset.w,k=b.dataset.k,r=b.dataset.r,d=b.dataset.d;
+  show(t,`<p>${e_(w)}</p><div class="wmore">Loading the detail…</div>`);
+  const D=(await det(r))[d]||{};let x='';
+  if(k==='pace'&&D.pace){x=`<div class="wsub">Gap to ${e_(D.pace.mate)} on every lap that counted${D.pace.used?'':' (shown for context only: this race wasn\'t scored)'}. White = he was faster, red = slower, yellow line = average.${D.pace.cut.length?' Shaded laps were cut around the team order.':''}</div>`+bars(D.pace.laps,D.pace.cut)}
+  else if(k==='tyre')x=stintTab(D.tyre);
+  else if(k==='racecraft'||k==='weekend')x=posChart(D.pos);
+  else if(k==='defence')x=battles(D.def,'def');
+  else if(k==='attack')x=battles(D.att,'att');
+  if(T.textContent===t)P.innerHTML=`<p>${e_(w)}</p>`+(x||'');
+}
+window.raceWhy=raceWhy;
+/* season category explanation, worked out from the race scores */
+window.seasonWhy=function(sc,k,name,r){
+  const S=window.S_,R=S.races,upto=sc.races.slice(0,r),v=sc.season[k][r-1];
+  if(k==='awareness'){
+    const inc=upto.map((e,i)=>e&&e.incident?R[i].name:null).filter(Boolean);
+    const cleared=S.notes.filter(n=>n.round<=r&&n.name===sc.name&&n.kind==='Incident'&&n.fault&&n.fault!=='his fault').map(n=>`${R[n.round-1].name}: ${n.note.replace(/^[^:]+:\s*/,'')} (${n.fault})`);
+    const st=upto.filter(Boolean).length;
+    show(`${name} · after ${R[r-1].name}`,`<p><b>${v??'–'}</b>. Awareness counts incidents he caused (crashing out, or a collision the stewards blamed him for) against the field's normal rate, over ${st} starts. Fewer than normal = above 50.</p>`+
+      `<div class="wsub">Counted against him (${inc.length})</div><p>${inc.length?inc.map(e_).join(', '):'None.'}</p>`+
+      (cleared.length?`<div class="wsub">Not counted (not his fault)</div><ul class="wl">${cleared.map(c=>`<li>${e_(c)}</li>`).join('')}</ul>`:''));return}
+  const g=upto.map((e,i)=>e&&e[k]!=null?{n:R[i].name,v:e[k]}:null).filter(Boolean);
+  if(!g.length){show(name,`<p>No ${name.toLowerCase()} scores yet by ${e_(R[r-1].name)}.</p>`);return}
+  const avg=Math.round(g.reduce((a,b)=>a+b.v,0)/g.length),s=[...g].sort((a,b)=>b.v-a.v),K=5,pull=Math.round(100*g.length/(g.length+K));
+  const li=a=>a.map(x=>`<li>${e_(x.n)} <b>${x.v}</b></li>`).join('');
+  show(`${name} · after ${R[r-1].name}`,`<p>Season score <b>${v??'–'}</b>, built from <b>${g.length}</b> scored race${g.length>1?'s':''} (average race score ${avg}).</p><p>Every driver starts the season at 50, and each scored race pulls him toward his own level, so one big race can't make a season on its own. The more races, the more it counts. It's not a straight average: season scores are spread across the whole field at the end.</p>`+
+    `<div class="wgrid"><div><div class="wsub">Pushed it up</div><ul class="wl">${li(s.slice(0,3))}</ul></div><div><div class="wsub">Pulled it down</div><ul class="wl">${li(s.slice(-3).reverse())}</ul></div></div>`+
+    `<div class="wsub">Every scored race</div><p class="wsmall">${g.map(x=>`${e_(x.n)} ${x.v}`).join(' · ')}</p>`);
+};
+const CARD={Experience:'How much F1 racing he has done. More starts, more seasons = higher.',Qualifying:'One-lap speed against his team-mates across his whole career, with the car taken out.',Race:'Overall race performance against his team-mates across his career: race pace plus who finished ahead.',Pace:'Race lap times against his team-mates on laps where both ran clean.',Racecraft:'Finishing better (or worse) than his starting spot and race pace say he should, career-long.',Awareness:'How rarely he causes his own retirements and crashes, compared with the rest of the field.',Wet:'Wet-weather laps against his team-mates. Blank if he has too few wet races.',Tyre:'How well his pace holds up as the tyres wear, against his team-mates.',Defence:'How hard he is to pass, against what the battle model expects from both cars\' pace.',Attack:'How often he gets past the car ahead, against what the battle model expects from both cars\' pace.'};
+window.cardWhy=function(n,v,name){show(`${n} · career`,`<p><b>${v}</b> for ${e_(name)}'s whole career, on a 50 to 99 scale across every driver in the model.</p><p>${e_(CARD[n]||'')}</p>`)};
+const BIG={'2026 season':'His overall rating for 2026 on a 50 to 99 scale: qualifying and race performance against his team-mate, with the car taken out. Races hit by car problems, damage or team orders are left out (see the race notes).','Career':'His overall rating across his whole F1 career on the same 50 to 99 scale, using every season he has raced.','Championship':'Where he finished in the 2026 drivers\' championship. Points, not skill: that\'s what the other numbers are for.'};
+window.bigWhy=(n,v)=>show(n,`<p><b>${e_(v)}</b></p><p>${e_(BIG[n]||'')}</p>`);
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest&&ev.target.closest('.gw');
+  if(b){ev.stopPropagation();ev.preventDefault();raceWhy(b);return}
+  const c=ev.target.closest&&ev.target.closest('[data-why]');
+  if(c){ev.stopPropagation();ev.preventDefault();const f=c.dataset.why;if(f==='card')cardWhy(c.dataset.n,c.dataset.v,c.dataset.name);else if(f==='big')bigWhy(c.dataset.n,c.dataset.v);else if(f==='season'&&window._CUR)seasonWhy(window._CUR.sc,c.dataset.k,c.dataset.n,window._CUR.r);return}
+  if(ev.target.closest&&(ev.target.closest('#whyX')||!ev.target.closest('#why')))box.classList.remove('on')},true);
 window.addEventListener('hashchange',()=>box.classList.remove('on'));
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape')box.classList.remove('on')});})();
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')box.classList.remove('on')});
+})();
 </script>
 </body>
 </html>
