@@ -442,5 +442,8 @@ window.addEventListener('hashchange',()=>box.classList.remove('on'));
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')box.classList.remove('on')});
 })();
 </script>
+<script>window.goatcounter={path:function(){return location.pathname+location.hash}};
+addEventListener('hashchange',function(){if(window.goatcounter&&goatcounter.count)goatcounter.count()});</script>
+<script data-goatcounter="https://thef1model.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
