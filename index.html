@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Every F1 driver on the 2026 grid, rated on skill with the car taken out. New scores after every race. By @thef1model.">
+<meta name="description" content="Every F1 driver on the current grid, rated on skill with the car taken out. New scores after every race. By @thef1model.">
 <meta property="og:title" content="The F1 Model">
-<meta property="og:description" content="Every 2026 F1 driver rated on skill, not points. Updated after every race.">
+<meta property="og:description" content="Every F1 driver rated on skill, not points. Updated after every race.">
 <meta property="og:image" content="https://thef1model.com/img/logo.jpg">
 <meta property="og:url" content="https://thef1model.com/">
 <meta name="theme-color" content="#000000">
@@ -61,11 +61,12 @@ h2{font-size:19px;line-height:1.15;margin:38px 0 14px;padding-bottom:12px;backgr
 .chip.red{background:var(--red);color:#fff}.chip.yel{background:#fff;color:#000}
 .g{display:inline-grid;place-items:center;min-width:34px;height:26px;border-radius:7px;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;padding:0 4px}
 .g{transform:skewX(-10deg);border-radius:2px}.g90{background:var(--red);color:#fff}.g80{background:#fff;color:#000}.g70{color:#fff;box-shadow:inset 0 0 0 2px #fff}.g60{background:#2b2b2b;color:#ddd}.g50{background:#141414;color:#777}.gna{color:#444}
+.yrsel{flex:none;margin-left:6px;background:var(--p2);color:inherit;border:0;font:inherit;font-size:13px;font-weight:800;padding:2px 2px}.arch{max-width:1100px;margin:12px auto 0;padding:8px 14px;background:var(--red);color:#fff;font-weight:700}.arch a{color:#fff;text-decoration:underline}
 .foot{margin-top:48px;padding-top:18px;border-top:1px solid var(--red);color:var(--mute);font-size:14px;display:flex;gap:14px;align-items:center}.foot img{border-radius:50%;flex:none}
 </style>
 <header class="top"><div class="in">
   <a class="logo" href="#home"><img src="img/logo-sm.png" alt="" width="38" height="38"><span>The F1 Model</span></a>
-  <nav class="links" aria-label="Sections"><a href="#home" data-v="home">Home</a><a href="#season" data-v="season">2026</a><a href="#races" data-v="races">Races</a><a href="#videos" data-v="videos">Videos</a><a href="#about" data-v="about">About</a></nav>
+  <nav class="links" aria-label="Sections"><a href="#home" data-v="home">Home</a><a href="#season" data-v="season" id="navYr">Season</a><a href="#races" data-v="races">Races</a><a href="#videos" data-v="videos">Videos</a><a href="#about" data-v="about">About</a></nav>
 </div></header>
 
 <style>
@@ -159,6 +160,7 @@ td a{text-decoration:none;font-weight:700}
 @media(max-width:700px){.ahero{height:auto;min-height:0;aspect-ratio:4/5;margin:-14px -16px 0}.aimg{width:100%}.ashade{background:linear-gradient(0deg,#000 8%,rgba(0,0,0,.55) 38%,rgba(0,0,0,0) 62%)}.acopy{left:16px;right:16px;bottom:20px;max-width:none}.alogo{width:44px;height:44px;margin-bottom:8px}.lede{font-size:17px}.big1{font-size:17px}}
 </style>
 <script>
+var YR='',BASE='',SEASONS={current:null,archive:[]};
 {
 const CATS=[['overall','Overall','The full season score, the same number as the season table: every measure blended, 50 to 99. Rebuilt after every round from only the races so far'],['qual','Qualifying','One-lap speed against his team-mate, adjusted for how good that team-mate is'],['pace','Pace','Race laps against his team-mate, adjusted for how good that team-mate is'],['racecraft','Racecraft','Where he finished against what his grid slot and race pace predicted'],['tyre','Tyre','How well he held pace as the tyres wore, against his team-mate'],['wet','Wet','Wet-weather laps against his team-mate (wet races only)'],['defence','Defence','How hard he was to pass, against what the battle model expected'],['attack','Attack','How often he got past, against what the battle model expected'],['awareness','Awareness','Incidents he caused (crashes out, collisions he was blamed for), against the field\'s rate']];
 const RC=CATS.filter(c=>!['overall','awareness'].includes(c[0]));
@@ -184,7 +186,7 @@ function idx(){
   REG=Object.values(BY).filter(b=>b.sc&&b.sc.starts>=10);
 }
 function search(){
-  return `<div class="search"><input id="q" placeholder="Look up a 2026 driver" autocomplete="off" aria-label="Search drivers"><div class="sugg" id="sg" hidden></div></div>`;
+  return `<div class="search"><input id="q" placeholder="Look up a ${YR} driver" autocomplete="off" aria-label="Search drivers"><div class="sugg" id="sg" hidden></div></div>`;
 }
 function bindSearch(){
   const q=document.getElementById('q'),sg=document.getElementById('sg');if(!q)return;
@@ -205,9 +207,9 @@ function home(){
   app.innerHTML=`<div class="hero"><div><h1>F1 drivers rated on skill</h1>
   <p class="sub">The car taken out. Updated after every race.</p>${search()}
   <p class="sub" style="font-size:14px">Latest race: <a href="#round-${NR}"><b>${esc(last.name)}</b></a> · ${esc(fmtDate(last.date))}</p></div>
-  <div class="tower"><div class="hd"><span>2026 season score</span><a href="#season" style="font-size:13px;color:var(--mute)">Full table</a></div>
+  <div class="tower"><div class="hd"><span>${YR} season score</span><a href="#season" style="font-size:13px;color:var(--mute)">Full table</a></div>
   ${tower.map((b,i)=>`<a class="tw" href="#${slug(b.name)}"><span class="pos num">${i+1}</span><span class="tc" style="background:${TEAMC[b.sc.team]||'#555'}"></span><span class="nm">${esc(b.name)}</span><span class="sc num">${esc(b.season?.[4]??'')}</span></a>`).join('')}</div></div>
-  <h2>2026 leaders by skill</h2><p class="sub">After round ${NR}. Every score is against the rest of this year's grid, 50 to 99.</p><div class="cards">${leaders}</div>
+  <h2>${YR} leaders by skill</h2><p class="sub">After round ${NR}. Every score is against the rest of this year's grid, 50 to 99.</p><div class="cards">${leaders}</div>
   <h2>From the videos</h2>${feed(D.posts.slice(0,3))}<p><a href="#videos">All videos</a></p>
   <a class="maker" href="#about"><img src="img/ethan.jpg" alt="" width="84" height="84"><span><b class="disp">Built by Ethan</b><br>A math teacher settling F1 arguments with data. Meet the creator ›</span></a>${foot()}`;
   bindSearch();
@@ -220,14 +222,14 @@ function driver(k){
   const b=BY[k];if(!b){app.innerHTML=`<div class="msg">Driver not found. <a href="#home">Back home</a></div>`;return}
   const dash=b.dash||[],card=b.card||[],sc=b.sc;
   if(!sc){app.innerHTML=`<div class="msg">Driver not found. <a href="#home">Back home</a></div>`;return}
-  let h=`<div class="dh"><div><h1>${esc(b.name)}</h1><div class="tm">${esc(sc.team)} · ${sc.starts} starts in 2026</div></div></div>
-  <div class="big"><div data-why="big" data-n="2026 season" data-v="${esc(b.season?.[4]||'–')}"><b>${esc(b.season?.[4]||'–')}</b><span>2026 season ⓘ</span></div><div data-why="big" data-n="Career" data-v="${esc(dash[3]||'–')}"><b>${esc(dash[3]||'–')}</b><span>Career ⓘ</span></div><div data-why="big" data-n="Championship" data-v="${esc(b.season?.[3]||'–')}"><b>${esc(b.season?.[3]||'–')}</b><span>Championship ⓘ</span></div></div>`;
+  let h=`<div class="dh"><div><h1>${esc(b.name)}</h1><div class="tm">${esc(sc.team)} · ${sc.starts} starts in ${YR}</div></div></div>
+  <div class="big"><div data-why="big" data-n="Season" data-v="${esc(b.season?.[4]||'–')}"><b>${esc(b.season?.[4]||'–')}</b><span>${YR} season ⓘ</span></div><div data-why="big" data-n="Career" data-v="${esc(dash[3]||'–')}"><b>${esc(dash[3]||'–')}</b><span>Career ⓘ</span></div><div data-why="big" data-n="Championship" data-v="${esc(b.season?.[3]||'–')}"><b>${esc(b.season?.[3]||'–')}</b><span>Championship ⓘ</span></div></div>`;
   if(sc&&sc.starts>=5){
     if(dRound==null||dRound>NR)dRound=NR;
-    h+=`<h2>2026, race by race</h2><div class="slider"><div class="row"><span id="rl"></span><span class="ctl"><button id="rp" aria-label="Previous race">‹</button><button id="rn" aria-label="Next race">›</button></span></div><input type="range" id="rs" min="1" max="${NR}" value="${dRound}" aria-label="After which race"></div>
+    h+=`<h2>${YR}, race by race</h2><div class="slider"><div class="row"><span id="rl"></span><span class="ctl"><button id="rp" aria-label="Previous race">‹</button><button id="rn" aria-label="Next race">›</button></span></div><input type="range" id="rs" min="1" max="${NR}" value="${dRound}" aria-label="After which race"></div>
     <div class="panel" id="cats"></div><div class="panel" style="margin-top:12px;padding:12px 14px"><div style="display:flex;justify-content:space-between;gap:10px;font-weight:700"><span id="chartT"></span><span style="color:var(--mute);font-size:13px">bars: that race · line: season score</span></div><div class="fig"><svg id="ch"></svg></div></div>
     <div id="wk"></div><h2>Every race</h2><div class="panel scroll" id="rt"></div>`;
-  } else if(sc){h+=`<p class="sub">Only ${sc.starts} start${sc.starts>1?'s':''} in 2026: not enough races for season scores yet.</p>`}
+  } else if(sc){h+=`<p class="sub">Only ${sc.starts} start${sc.starts>1?'s':''} in ${YR}: not enough races for season scores yet.</p>`}
   if(card.length){
     const names=['Experience','Qualifying','Race','Pace','Racecraft','Awareness','Wet','Tyre','Defence','Attack'];
     h+=`<h2>Career card</h2><p class="sub">His whole career, 50 to 99. Tap any line for what it means.</p><div class="panel">${names.map((n,i)=>{const v=parseFloat(card[2+i]);return `<div class="cat" data-why="card" data-n="${esc(n)}" data-v="${isNaN(v)?'n/a':v}" data-name="${esc(b.name)}"><span>${n}</span><div class="tr">${isNaN(v)?'':`<span style="width:${(v-50)/49*100}%;background:${barc(v)}"></span>`}</div><b>${isNaN(v)?'n/a':v}</b><span></span></div>`}).join('')}</div>`;
@@ -274,10 +276,10 @@ function chart(sc){
 let sRound=null,sSort='overall';
 function season(){
   if(sRound==null)sRound=NR;
-  app.innerHTML=`<h1>2026 by skill</h1><p class="sub">Each driver's season score in every category after any race, against the rest of the 2026 grid. Drag back through the season to see how it moved. Drivers with at least 10 starts.</p>
+  app.innerHTML=`<h1>${YR} by skill</h1><p class="sub">Each driver's season score in every category after any race, against the rest of the ${YR} grid. Drag back through the season to see how it moved. Drivers with at least 10 starts.</p>
   <div class="slider"><div class="row"><span id="sl"></span><span class="ctl"><button id="sp" aria-label="Previous race">‹</button><button id="sn" aria-label="Next race">›</button></span></div><input type="range" id="ss" min="1" max="${NR}" value="${sRound}" aria-label="After which race"></div>
   <div class="seg" id="sortb">${CATS.map(c=>`<button data-k="${c[0]}" aria-pressed="${c[0]===sSort}">${c[1]}</button>`).join('')}</div><div class="panel scroll" id="stab"></div>
-  <h2>Overall 2026 season score</h2><p class="sub">The model's full season score at the end of the year: every measure blended, 50 to 99.</p><div class="panel scroll"><table><thead><tr><th>#</th><th class="l">Driver</th><th class="l cc">Team</th><th>Champ</th><th>Season</th><th>Career</th></tr></thead><tbody>${D.season.map(r=>`<tr><td class="num">${esc(r[0])}</td><td class="l"><a href="#${slug(r[1])}">${esc(r[1])}</a></td><td class="l cc">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${G(+r[4])}</td><td class="num">${esc(r[5]||'–')}</td></tr>`).join('')}</tbody></table></div>${foot()}`;
+  <h2>Overall ${YR} season score</h2><p class="sub">The model's full season score at the end of the year: every measure blended, 50 to 99.</p><div class="panel scroll"><table><thead><tr><th>#</th><th class="l">Driver</th><th class="l cc">Team</th><th>Champ</th><th>Season</th><th>Career</th></tr></thead><tbody>${D.season.map(r=>`<tr><td class="num">${esc(r[0])}</td><td class="l"><a href="#${slug(r[1])}">${esc(r[1])}</a></td><td class="l cc">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${G(+r[4])}</td><td class="num">${esc(r[5]||'–')}</td></tr>`).join('')}</tbody></table></div>${foot()}`;
   const ss=document.getElementById('ss');
   const upd=()=>{const i=sRound-1;document.getElementById('sl').textContent=`After round ${sRound}: ${S.races[i].name}`;
     const rows=[...REG].sort((a,b)=>(b.sc.season[sSort][i]??0)-(a.sc.season[sSort][i]??0));
@@ -292,7 +294,7 @@ function season(){
 
 /* ---------- RACES ---------- */
 function races(){
-  app.innerHTML=`<h1>2026 races</h1><p class="sub">Pick any race to see every driver's weekend scores, the notes (team orders, damage, failures, penalties) and how the season scores moved.</p><div class="rlist">${S.races.map(r=>`<a href="#round-${r.round}"><span>Round ${r.round} · ${esc(fmtDate(r.date))}</span><b>${esc(r.name)}</b><span>Won by ${esc(r.results[0]?.d||'')}</span></a>`).join('')}</div>${foot()}`;
+  app.innerHTML=`<h1>${YR} races</h1><p class="sub">Pick any race to see every driver's weekend scores, the notes (team orders, damage, failures, penalties) and how the season scores moved.</p><div class="rlist">${S.races.map(r=>`<a href="#round-${r.round}"><span>Round ${r.round} · ${esc(fmtDate(r.date))}</span><b>${esc(r.name)}</b><span>Won by ${esc(r.results[0]?.d||'')}</span></a>`).join('')}</div>${foot()}`;
 }
 function race(n){
   const r=S.races[n-1];if(!r){races();return}
@@ -309,6 +311,15 @@ function race(n){
   ${isLast?predBlock():''}
   <h2>Every driver</h2><div class="panel scroll"><table><thead><tr><th>Fin</th><th class="l">Driver</th><th class="cc">Grid</th><th>Weekend</th>${RC.map(c=>`<th class="cc">${c[1].slice(0,5)}</th>`).join('')}<th class="cc">Pace season</th></tr></thead><tbody>${rows.map(o=>{const s=o.v.season.pace[i],p=i>0?o.v.season.pace[i-1]:null,d=s!=null&&p!=null?s-p:0;return `<tr><td class="num">${o.e.fin?'P'+o.e.fin:'DNF'}</td><td class="l"><a href="#${slug(o.v.name)}">${esc(o.v.name)}</a>${o.e.incident?' <span class="chip red">Incident</span>':''}${(o.e.excluded||[]).map(x=>` <span class="chip yel">${esc(x)}</span>`).join('')}</td><td class="num cc">${o.e.grid==30?'PL':o.e.grid??'–'}</td><td>${W(o.e,'weekend',o.v.name+' · Weekend')}</td>${RC.map(c=>`<td class="cc">${W(o.e,c[0],o.v.name+' · '+c[1])}</td>`).join('')}<td class="num cc">${o.v.starts>=10?(s??'–')+(d?` <span class="dl ${d>0?'up':'dn'}">${d>0?'▲'+d:'▼'+(-d)}</span>`:''):'–'}</td></tr>`}).join('')}</tbody></table></div>
   <p class="sub" style="margin-top:10px;font-size:14px">Weekend grades are against every race of the season: 99 is one of the best single-race showings of the year. One race is a small sample, so the season score only moves part of the way toward it.</p>${foot()}`;
+}
+function seasonUI(){
+  const nav=document.getElementById('navYr');if(nav)nav.textContent=YR;
+  const ys=[SEASONS.current||YR,...(SEASONS.archive||[])].filter((v,i,a)=>v&&a.indexOf(v)===i).sort((x,y)=>y-x);
+  if(ys.length>1&&nav){const sel=document.createElement('select');sel.className='yrsel';sel.setAttribute('aria-label','Season');
+    sel.innerHTML=ys.map(y=>`<option value="${y}"${+y===+YR?' selected':''}>${y}</option>`).join('');
+    sel.onchange=()=>{const y=+sel.value;location.href=location.pathname+(y===+(SEASONS.current||0)?'':'?y='+y)+'#home'};
+    nav.parentNode.appendChild(sel)}
+  if(BASE){const b=document.createElement('div');b.className='arch';b.innerHTML=`You're looking at the ${YR} season archive. <a href="${location.pathname}#home">Back to ${SEASONS.current}</a>`;app.parentNode.insertBefore(b,app)}
 }
 function predBlock(){const p=D.race;return `<h2>What the model predicted</h2><p class="sub">${esc(p.note)} Result: ${p.result.map(esc).join(', ')}.</p><div class="panel scroll"><table><thead><tr><th class="l">Driver</th><th>Win</th><th>Podium</th><th>Pole</th></tr></thead><tbody>${p.rows.map(r=>`<tr${p.result[0]===r[0]?' class="sel"':''}><td class="l"><a href="#${slug(r[0])}">${esc(r[0])}</a></td><td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td class="num">${esc(r[4])}</td></tr>`).join('')}</tbody></table></div><p class="sub" style="margin-top:10px">${esc(p.scorecard)}</p>`}
 
@@ -330,7 +341,7 @@ function about(){
   <div class="abody"><p class="big1">I'm a math teacher, and I got tired of every "who's the best driver" argument being settled by championship points. Points mostly tell you who had the best car. So I built a model to settle it with data instead.</p>
   <h2>What the model does</h2>
   <p>It rates drivers on skill with the car taken out. Every driver is compared with his team-mate, who had the same car, and with the whole field, with each team's car strength worked out race by race.</p>
-  <p>The 2026 grid gets new scores after every race: qualifying, race pace, racecraft, tyres, wet weather, defending, attacking and awareness. You can go back to any race and see how each one moved.</p>
+  <p>The ${YR} grid gets new scores after every race: qualifying, race pace, racecraft, tyres, wet weather, defending, attacking and awareness. You can go back to any race and see how each one moved.</p>
   <p>Qualifying and race pace are adjusted for team-mate. Beating your team-mate by a tenth means a lot more when he's Max Verstappen than when he's a struggling rookie, so each gap is measured against how good the team-mate is rated that season.</p>
   <p>Race pace is also corrected for traffic, and the correction depends on the track. A lap started close behind another team's car costs time, more the closer you are, and that time is given back. How much depends on where you are: being stuck at Monaco costs about two and a half times what it does at an average track, Singapore and Madrid about one and a half to two times, while at Bahrain or Silverstone, where you can get past, it costs about half. Those numbers come from every team-mate lap since 2018. At the tracks where passing is close to impossible (Monaco, Singapore, Madrid), a lap stuck within a second of another team's car is left out entirely, because it only shows how fast the car in front was. Getting stuck isn't counted against your pace; whether you can get past is what the Attack score is for.</p>
   <h2>Why trust it</h2>
@@ -347,7 +358,12 @@ function route(){
   else if(h.startsWith('round-'))race(+h.slice(6));else{dRound=null;driver(h)}
   scrollTo(0,0);
 }
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('scores.json').then(r=>r.json())]).then(([a,b])=>{D=a;S=b;window.S_=b;idx();addEventListener('hashchange',route);route()})
+fetch('seasons.json').then(r=>r.ok?r.json():null).catch(()=>null).then(m=>{
+  if(m)SEASONS=m;
+  const qy=+new URLSearchParams(location.search).get('y');
+  if(qy&&(SEASONS.archive||[]).includes(qy))BASE=qy+'/';
+  return Promise.all([fetch(BASE+'data.json').then(r=>r.json()),fetch(BASE+'scores.json').then(r=>r.json())]);
+}).then(([a,b])=>{D=a;S=b;window.S_=b;YR=S.season;seasonUI();idx();addEventListener('hashchange',route);route()})
  .catch(()=>{app.innerHTML='<div class="msg">Couldn\'t load the model\'s data. Refresh to try again.</div>'});
 }
 </script>
@@ -356,7 +372,7 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('scores.json').then(r=>r
 /* ---------- tap to see why: per-race detail + season/career explanations ---------- */
 (function(){
 const box=document.getElementById('why'),T=document.getElementById('whyT'),P=document.getElementById('whyP');
-const DET={};function det(r){return DET[r]||(DET[r]=fetch('details/r'+r+'.json').then(x=>x.ok?x.json():{}).catch(()=>({})))}
+const DET={};function det(r){return DET[r]||(DET[r]=fetch((window.BASE||'')+'details/r'+r+'.json').then(x=>x.ok?x.json():{}).catch(()=>({})))}
 const e_=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function show(t,html){T.textContent=t;P.innerHTML=html;box.classList.add('on');box.scrollTop=0}
 window.showWhy=show;
@@ -430,8 +446,8 @@ window.seasonWhy=function(sc,k,name,r){
 };
 const CARD={Experience:'How much F1 racing he has done. More starts, more seasons = higher.',Qualifying:'One-lap speed against his team-mates across his whole career, with the car taken out.',Race:'Overall race performance against his team-mates across his career: race pace plus who finished ahead.',Pace:'Race lap times against his team-mates on laps where both ran clean.',Racecraft:'Finishing better (or worse) than his starting spot and race pace say he should, career-long.',Awareness:'How rarely he causes his own retirements and crashes, compared with the rest of the field.',Wet:'Wet-weather laps against his team-mates. Blank if he has too few wet races.',Tyre:'How well his pace holds up as the tyres wear, against his team-mates.',Defence:'How hard he is to pass, against what the battle model expects from both cars\' pace.',Attack:'How often he gets past the car ahead, against what the battle model expects from both cars\' pace.'};
 window.cardWhy=function(n,v,name){show(`${n} · career`,`<p><b>${v}</b> for ${e_(name)}'s whole career, on a 50 to 99 scale across every driver in the model.</p><p>${e_(CARD[n]||'')}</p>`)};
-const BIG={'2026 season':'His overall rating for 2026 on a 50 to 99 scale: qualifying and race performance against his team-mate, with the car taken out. Races hit by car problems, damage or team orders are left out (see the race notes).','Career':'His overall rating across his whole F1 career on the same 50 to 99 scale, using every season he has raced.','Championship':'Where he finished in the 2026 drivers\' championship. Points, not skill: that\'s what the other numbers are for.'};
-window.bigWhy=(n,v)=>show(n,`<p><b>${e_(v)}</b></p><p>${e_(BIG[n]||'')}</p>`);
+const BIG={'Season':'His overall rating for the season on a 50 to 99 scale: qualifying and race performance against his team-mate, with the car taken out. Races hit by car problems, damage or team orders are left out (see the race notes).','Career':'His overall rating across his whole F1 career on the same 50 to 99 scale, using every season he has raced.','Championship':'Where he finished in that season\'s drivers\' championship. Points, not skill: that\'s what the other numbers are for.'};
+window.bigWhy=(n,v)=>show(n==='Season'?YR+' season':n,`<p><b>${e_(v)}</b></p><p>${e_(BIG[n]||'')}</p>`);
 document.addEventListener('click',ev=>{
   const b=ev.target.closest&&ev.target.closest('.gw');
   if(b){ev.stopPropagation();ev.preventDefault();raceWhy(b);return}
